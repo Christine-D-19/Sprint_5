@@ -1,26 +1,22 @@
+import pytest
+
+from data.urls import HOME_URL
 from locators.locators import ConstructorPageLocators
 
 
-def test_go_to_buns(driver):
-    driver.get("https://stellarburgers.education-services.ru/")
-    driver.find_element(*ConstructorPageLocators.BUNS_TAB).click()
+class TestConstructor:
 
-    tab = driver.find_element(*ConstructorPageLocators.BUNS_TAB)
-    assert "current" in tab.get_attribute("class")
+    @pytest.mark.parametrize(
+        "tab_locator",
+        [
+            ConstructorPageLocators.BUNS_TAB,
+            ConstructorPageLocators.SAUCES_TAB,
+            ConstructorPageLocators.TOPPINGS_TAB,
+        ],
+    )
+    def test_go_to_constructor_tabs(self, driver, tab_locator):
+        driver.get(HOME_URL)
+        driver.find_element(*tab_locator).click()
 
-
-def test_go_to_sauces(driver):
-    driver.get("https://stellarburgers.education-services.ru/")
-    driver.find_element(*ConstructorPageLocators.SAUCES_TAB).click()
-
-    tab = driver.find_element(*ConstructorPageLocators.SAUCES_TAB)
-    assert "current" in tab.get_attribute("class")
-
-
-def test_go_to_fillings(driver):
-    driver.get("https://stellarburgers.education-services.ru/")
-    driver.find_element(*ConstructorPageLocators.TOPPINGS_TAB).click()
-
-    tab = driver.find_element(*ConstructorPageLocators.TOPPINGS_TAB)
-    assert "current" in tab.get_attribute("class")
-    
+        tab = driver.find_element(*tab_locator)
+        assert "current" in tab.get_attribute("class")

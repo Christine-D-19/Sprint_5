@@ -1,81 +1,50 @@
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 
-from locators.locators import (
-    MainPageLocators,
-    LoginPageLocators,
-    RegistrationPageLocators,
-    ProfilePageLocators
-)
-
-TEST_EMAIL = "kristina_bogoslovskaya_44_123@yandex.com"
-TEST_PASSWORD = "123456"
+from data.urls import HOME_URL, REGISTER_URL, FORGOT_PASSWORD_URL
+from data.credentials import TEST_EMAIL, TEST_PASSWORD
+from helpers.auth import login
+from locators.locators import MainPageLocators, RegistrationPageLocators, LoginPageLocators, ProfilePageLocators
 
 
-def login(driver):
-    driver.get("https://stellarburgers.education-services.ru/login")
+class TestLogin:
 
-    driver.find_element(
-        *LoginPageLocators.EMAIL_INPUT
-    ).send_keys(TEST_EMAIL)
+    def test_login_from_main_page(self, driver):
+        driver.get(HOME_URL)
+        driver.find_element(*MainPageLocators.LOGIN_BUTTON_HEADER).click()
 
-    driver.find_element(
-        *LoginPageLocators.PASSWORD_INPUT
-    ).send_keys(TEST_PASSWORD)
+        login(driver, TEST_EMAIL, TEST_PASSWORD)
 
-    driver.find_element(
-        *LoginPageLocators.LOGIN_BUTTON
-    ).click()
-
-
-def test_login_from_main_page(driver):
-    driver.get("https://stellarburgers.education-services.ru/")
-    driver.find_element(*MainPageLocators.LOGIN_BUTTON_HEADER).click()
-
-    login(driver)
-
-    WebDriverWait(driver, 10).until(
-        EC.visibility_of_element_located(
-            ProfilePageLocators.CONSTRUCTOR_LINK
+        WebDriverWait(driver, 10).until(
+            EC.visibility_of_element_located(ProfilePageLocators.CONSTRUCTOR_LINK)
         )
-    )
 
+    def test_login_from_personal_account(self, driver):
+        driver.get(HOME_URL)
+        driver.find_element(*MainPageLocators.PERSONAL_ACCOUNT_BUTTON).click()
 
-def test_login_from_personal_account(driver):
-    driver.get("https://stellarburgers.education-services.ru/")
-    driver.find_element(*MainPageLocators.PERSONAL_ACCOUNT_BUTTON).click()
+        login(driver, TEST_EMAIL, TEST_PASSWORD)
 
-    login(driver)
-
-    WebDriverWait(driver, 10).until(
-        EC.visibility_of_element_located(
-            ProfilePageLocators.CONSTRUCTOR_LINK
+        WebDriverWait(driver, 10).until(
+            EC.visibility_of_element_located(ProfilePageLocators.CONSTRUCTOR_LINK)
         )
-    )
 
+    def test_login_from_registration_form(self, driver):
+        driver.get(REGISTER_URL)
+        driver.find_element(*RegistrationPageLocators.LOGIN_LINK).click()
 
-def test_login_from_registration_form(driver):
-    driver.get("https://stellarburgers.education-services.ru/register")
-    driver.find_element(*RegistrationPageLocators.LOGIN_LINK).click()
+        login(driver, TEST_EMAIL, TEST_PASSWORD)
 
-    login(driver)
-
-    WebDriverWait(driver, 10).until(
-        EC.visibility_of_element_located(
-            ProfilePageLocators.CONSTRUCTOR_LINK
+        WebDriverWait(driver, 10).until(
+            EC.visibility_of_element_located(ProfilePageLocators.CONSTRUCTOR_LINK)
         )
-    )
 
+    def test_login_from_forgot_password_form(self, driver):
+        driver.get(FORGOT_PASSWORD_URL)
+        driver.find_element(*LoginPageLocators.LOGIN_LINK).click()
 
-def test_login_from_forgot_password_form(driver):
-    driver.get("https://stellarburgers.education-services.ru/forgot-password")
-    driver.find_element(*LoginPageLocators.LOGIN_LINK).click()
+        login(driver, TEST_EMAIL, TEST_PASSWORD)
 
-    login(driver)
-
-    WebDriverWait(driver, 10).until(
-        EC.visibility_of_element_located(
-            ProfilePageLocators.CONSTRUCTOR_LINK
+        WebDriverWait(driver, 10).until(
+            EC.visibility_of_element_located(ProfilePageLocators.CONSTRUCTOR_LINK)
         )
-    )
-    

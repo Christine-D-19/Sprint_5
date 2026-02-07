@@ -1,57 +1,35 @@
-from locators.locators import (
-    MainPageLocators,
-    LoginPageLocators,
-    ProfilePageLocators,
-    ConstructorPageLocators
-)
+from data.urls import HOME_URL
+from data.credentials import TEST_EMAIL, TEST_PASSWORD
+from helpers.auth import login
+from locators.locators import MainPageLocators, ProfilePageLocators, ConstructorPageLocators
 
 
-TEST_EMAIL = "kristina_bogoslovskaya_44_123@yandex.com"
-TEST_PASSWORD = "123456"
+class TestProfile:
 
+    def test_go_to_personal_account(self, driver):
+        login(driver, TEST_EMAIL, TEST_PASSWORD)
+        driver.find_element(*MainPageLocators.PERSONAL_ACCOUNT_BUTTON).click()
 
-def login(driver):
-    driver.get("https://stellarburgers.education-services.ru/login")
-    driver.find_element(*LoginPageLocators.EMAIL_INPUT).send_keys(TEST_EMAIL)
-    driver.find_element(*LoginPageLocators.PASSWORD_INPUT).send_keys(TEST_PASSWORD)
-    driver.find_element(*LoginPageLocators.LOGIN_BUTTON).click()
+        assert driver.find_element(*ProfilePageLocators.LOGOUT_BUTTON).is_displayed()
 
+    def test_go_to_constructor_by_button(self, driver):
+        login(driver, TEST_EMAIL, TEST_PASSWORD)
+        driver.find_element(*MainPageLocators.PERSONAL_ACCOUNT_BUTTON).click()
+        driver.find_element(*ProfilePageLocators.CONSTRUCTOR_LINK).click()
 
-def test_go_to_personal_account(driver):
-    login(driver)
-    driver.find_element(*MainPageLocators.PERSONAL_ACCOUNT_BUTTON).click()
+        assert driver.find_element(*ConstructorPageLocators.BUNS_TAB).is_displayed()
 
-    assert driver.find_element(
-        *ProfilePageLocators.LOGOUT_BUTTON
-    ).is_displayed()
+    def test_go_to_constructor_by_logo(self, driver):
+        login(driver, TEST_EMAIL, TEST_PASSWORD)
+        driver.find_element(*MainPageLocators.PERSONAL_ACCOUNT_BUTTON).click()
+        driver.find_element(*MainPageLocators.LOGO).click()
 
+        assert driver.find_element(*ConstructorPageLocators.BUNS_TAB).is_displayed()
 
-def test_go_to_constructor_by_button(driver):
-    login(driver)
-    driver.find_element(*MainPageLocators.PERSONAL_ACCOUNT_BUTTON).click()
-    driver.find_element(*ProfilePageLocators.CONSTRUCTOR_LINK).click()
+    def test_logout(self, driver):
+        login(driver, TEST_EMAIL, TEST_PASSWORD)
+        driver.find_element(*MainPageLocators.PERSONAL_ACCOUNT_BUTTON).click()
+        driver.find_element(*ProfilePageLocators.LOGOUT_BUTTON).click()
 
-    assert driver.find_element(
-        *ConstructorPageLocators.BUNS_TAB
-    ).is_displayed()
-
-
-def test_go_to_constructor_by_logo(driver):
-    login(driver)
-    driver.find_element(*MainPageLocators.PERSONAL_ACCOUNT_BUTTON).click()
-    driver.find_element(*MainPageLocators.LOGO).click()
-
-    assert driver.find_element(
-        *ConstructorPageLocators.BUNS_TAB
-    ).is_displayed()
-
-
-def test_logout(driver):
-    login(driver)
-    driver.find_element(*MainPageLocators.PERSONAL_ACCOUNT_BUTTON).click()
-    driver.find_element(*ProfilePageLocators.LOGOUT_BUTTON).click()
-
-    assert driver.find_element(
-        *LoginPageLocators.LOGIN_BUTTON
-    ).is_displayed()
-    
+        driver.get(HOME_URL)
+        assert driver.find_element(*MainPageLocators.LOGIN_BUTTON_HEADER).is_displayed()

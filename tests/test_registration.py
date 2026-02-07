@@ -1,9 +1,6 @@
-from selenium.webdriver.common.by import By
-from selenium.webdriver.support.ui import WebDriverWait
-from selenium.webdriver.support import expected_conditions as EC
-
 from data.urls import REGISTER_URL
-from locators.locators import RegistrationPageLocators
+from helpers.waits import wait_visible
+from locators.locators import RegistrationPageLocators, LoginPageLocators
 from utils.generators import generate_email, generate_password
 
 
@@ -12,30 +9,27 @@ class TestRegistration:
     def test_successful_registration(self, driver):
         driver.get(REGISTER_URL)
 
-        WebDriverWait(driver, 10).until(
-            EC.visibility_of_element_located(RegistrationPageLocators.NAME_INPUT)
-        ).send_keys("Kristina")
+        name_input = wait_visible(driver, RegistrationPageLocators.NAME_INPUT)
+        name_input.send_keys("Kristina")
 
-        driver.find_element(*RegistrationPageLocators.EMAIL_INPUT).send_keys(generate_email())
-        driver.find_element(*RegistrationPageLocators.PASSWORD_INPUT).send_keys(generate_password())
-        driver.find_element(*RegistrationPageLocators.REGISTER_BUTTON).click()
+        email_input = wait_visible(driver, RegistrationPageLocators.EMAIL_INPUT)
+        email_input.send_keys(generate_email())
 
-        WebDriverWait(driver, 10).until(
-            EC.visibility_of_element_located((By.XPATH, "//h2[contains(text(),'Вход')]"))
-        )
+        password_input = wait_visible(driver, RegistrationPageLocators.PASSWORD_INPUT)
+        password_input.send_keys(generate_password())
+
+        wait_visible(driver, RegistrationPageLocators.REGISTER_BUTTON).click()
+
+        title = wait_visible(driver, LoginPageLocators.TITLE)
+        assert title.is_displayed()
 
     def test_registration_with_short_password(self, driver):
         driver.get(REGISTER_URL)
 
-        WebDriverWait(driver, 10).until(
-            EC.visibility_of_element_located(RegistrationPageLocators.NAME_INPUT)
-        ).send_keys("Kristina")
+        wait_visible(driver, RegistrationPageLocators.NAME_INPUT).send_keys("Kristina")
+        wait_visible(driver, RegistrationPageLocators.EMAIL_INPUT).send_keys(generate_email())
+        wait_visible(driver, RegistrationPageLocators.PASSWORD_INPUT).send_keys("123")
+        wait_visible(driver, RegistrationPageLocators.REGISTER_BUTTON).click()
 
-        driver.find_element(*RegistrationPageLocators.EMAIL_INPUT).send_keys(generate_email())
-        driver.find_element(*RegistrationPageLocators.PASSWORD_INPUT).send_keys("123")
-        driver.find_element(*RegistrationPageLocators.REGISTER_BUTTON).click()
-
-        error = WebDriverWait(driver, 10).until(
-            EC.visibility_of_element_located((By.XPATH, "//p[contains(@class,'input__error')]"))
-        )
+        error = wait_visible(driver, RegistrationPageLocators.INPUT_ERROR)
         assert error.is_displayed()

@@ -1,6 +1,7 @@
 import pytest
 
 from data.urls import HOME_URL
+from helpers.waits import wait_visible
 from locators.locators import ConstructorPageLocators
 
 
@@ -16,7 +17,8 @@ class TestConstructor:
     )
     def test_go_to_constructor_tabs(self, driver, tab_locator):
         driver.get(HOME_URL)
-        driver.find_element(*tab_locator).click()
 
-        tab = driver.find_element(*tab_locator)
+        wait_visible(driver, tab_locator).click()
+
+        tab = wait_visible(driver, tab_locator)
         assert "current" in tab.get_attribute("class")
